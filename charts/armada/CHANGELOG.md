@@ -1,5 +1,11 @@
 # Changelog
 ---
+## v0.5.0
+
+### Improvements
+* Bump to v0.5.0 armada server version, which adds the Watch API. Watches are served on the existing API port; the server's `--watch.*` flags keep their defaults and can be set through `extraArgs`.
+
+---
 ## v0.4.0
 
 ### Improvements
