@@ -1,5 +1,11 @@
 # Changelog
 ---
+## v0.5.1
+
+### Improvements
+* Bump to v0.5.1 armada server version, which fixes a QUIC connection leak in cluster gossip (memory and goroutines grew with uptime) and builds the image with cgo on `distroless/base-debian13`. Finish rolling upgrades from v0.5.0 promptly: after one to two hours of mixed versions, gossip push-pulls to v0.5.0 peers start timing out.
+
+---
 ## v0.5.0
 
 ### Improvements
