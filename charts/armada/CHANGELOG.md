@@ -1,5 +1,12 @@
 # Changelog
 ---
+## v0.5.2
+
+### Improvements
+* Bump to v0.5.2 armada server version, which renames all metrics to the `armada_` prefix (`regatta_*` becomes `armada_*`, `raftnode_*` becomes `armada_raftnode_*`, `transport_*` becomes `armada_transport_*`). Update dashboards and alerting rules.
+* The example `prometheusRules` use the new metric names; they previously queried `dragonboat_raftnode_*` and `dragonboat_transport_*`, which Armada never exposed.
+
+---
 ## v0.5.1
 
 ### Improvements
