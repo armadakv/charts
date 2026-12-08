@@ -551,7 +551,7 @@ prometheusRules:
   #        description: 'Failed {{ $value }} snapshot connection attempts in 5 minutes for {{ $labels.job }}'
   #        summary: '{{ $labels.job }}: Too many failed snapshot connection attempts'
   #    - alert: TooManyTransportMessageSendFailures
-  #      expr: increase(armada_transport_failed_snapshot_connection_attempt_total{namespace="{{ .Release.Namespace }}",job="{{ template "armada.name" . }}"}[5m]) > 50
+  #      expr: increase(armada_transport_message_send_failure_total{namespace="{{ .Release.Namespace }}",job="{{ template "armada.name" . }}"}[5m]) > 50
   #      for: 10m
   #      labels:
   #        severity: warning
