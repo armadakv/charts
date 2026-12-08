@@ -2,6 +2,28 @@ apiVersion: v1
 entries:
   armada:
   - apiVersion: v2
+    appVersion: 0.5.2
+    created: "2026-12-08T13:50:37.04199527Z"
+    description: 'Armada is a distributed key-value store. Armada is designed as easy
+      to deploy, kubernetes friendly with emphasis on high read throughput and low
+      operational cost. '
+    digest: 6edbd66d8b4e76774e6d2d14046c492257fd9dce0f18e70264fc256b380491ac
+    home: https://armadakv.io
+    icon: https://github.com/armadakv/armada/blob/master/docs/static/armada.png
+    keywords:
+    - Armada
+    - database
+    - key-value
+    kubeVersion: '>= 1.25.0-0'
+    maintainers:
+    - name: coufalja
+    - name: jsfpdn
+    name: armada
+    type: application
+    urls:
+    - https://github.com/armadakv/charts/releases/download/armada-0.5.2/armada-0.5.2.tgz
+    version: 0.5.2
+  - apiVersion: v2
     appVersion: 0.5.1
     created: "2026-12-04T09:36:36.725507601Z"
     description: 'Armada is a distributed key-value store. Armada is designed as easy
@@ -226,4 +248,4 @@ entries:
     urls:
     - https://github.com/armadakv/armada-helm/releases/download/armada-backup-0.1.1/armada-backup-0.1.1.tgz
     version: 0.1.1
-generated: "2026-12-04T09:36:36.725526709Z"
+generated: "2026-12-08T13:50:37.042015038Z"
