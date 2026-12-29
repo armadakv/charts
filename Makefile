@@ -2,6 +2,7 @@
 test:
 	helm template charts/armada > /dev/null
 	helm template charts/armada-backup > /dev/null
+	helm template charts/armada-console > /dev/null
 
 # Run docs generator
 .PHONY: docs

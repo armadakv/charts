@@ -1,0 +1,172 @@
+# -- nameOverride: Provide a name in place of `armada-console`.
+nameOverride: ""
+# -- fullnameOverride: String to fully override `"armada-console.fullname"`
+fullnameOverride: ""
+
+# Image configuration
+image:
+  # -- repository: Default image repository
+  repository: ghcr.io/armadakv/console
+  # -- imagePullPolicy: ref: https://kubernetes.io/docs/concepts/containers/images/#image-pull-policy
+  imagePullPolicy: IfNotPresent
+  # -- tag: Override to use different image version, defaults to the chart `appVersion` prefixed with `v`
+  tag: ""
+
+# -- imagePullSecrets: For the images.
+imagePullSecrets: []
+
+# -- priorityClassName: Defines the priorityClassName of the console pod.
+priorityClassName: ""
+
+# -- tolerations: Defines tolerations for the console pod
+tolerations: []
+
+# -- nodeSelector: Map of nodeSelector labels for the console pod
+nodeSelector: {}
+
+# -- affinity: The full content of the pod `affinity`
+affinity: {}
+
+# -- additionalPodLabels: Optional map of additional pod labels
+additionalPodLabels: {}
+
+# -- podAnnotations: Optional map of pod annotations
+podAnnotations: {}
+
+# -- extraEnv: Additional environment variables of the console container, e.g. `ARMADACONSOLE_METRICS__SCRAPEINTERVAL`
+extraEnv: []
+# - name: ARMADACONSOLE_METRICS__SCRAPEINTERVAL
+#   value: 60s
+
+# ServiceAccount configuration
+serviceAccount:
+  # -- create: Create the ServiceAccount for the console
+  create: true
+  # -- name: ServiceAccount name override, default: `"armada-console.fullname"`
+  name: ""
+
+# -- podSecurityContext: The full content of the spec.securityContext
+podSecurityContext:
+  fsGroup: 65532
+  runAsGroup: 65532
+  runAsNonRoot: true
+  runAsUser: 65532
+
+# -- securityContext: The full content of the container.securityContext
+securityContext:
+  allowPrivilegeEscalation: false
+  privileged: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+    - ALL
+
+# -- resources: Define the resources of the container
+resources:
+  limits:
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+# -- enableServiceLinks: Kubernetes service-link variables are not read by the console, disabled to keep the environment clean.
+enableServiceLinks: false
+
+# Connection to the Armada cluster
+armada:
+  # -- url: Armada API address, the scheme decides whether TLS is used (`http://`, `https://`).
+  url: https://armada-api:8443
+  # -- discoveryInterval: How often is the cluster membership re-read via the seed URL (`0` disables).
+  discoveryInterval: 30s
+
+  tls:
+    # -- insecure: Disable the server certificate verification (not recommended).
+    insecure: false
+    # -- serverName: Override TLS SNI / certificate hostname.
+    serverName: ""
+    # -- ca: Custom CA certificate used to verify the Armada API certificate.
+    ca:
+      # -- secretKind:
+      #   May be one of:
+      #   - sealedSecret: Use if you have SealedSecrets support on your cluster. (https://sealed-secrets.netlify.app/)
+      #   - plaintext: Use to create Opaque Secret from the plaintext PEM.
+      #   - ref: Use to reference an existing secret, `value` is the secret name, the key is `ca.crt`.
+      #   - none: Use the system CA pool, nothing is mounted.
+      #
+      #     Secret example:
+      #
+      #        apiVersion: v1
+      #        kind: Secret
+      #        metadata:
+      #          name: armada-api-cert
+      #        data:
+      #          ca.crt: LS0tLS1CRUdJTi...
+      #
+      secretKind: none
+      # -- value: Based on the secretKind it may be the literal PEM, the SealedSecret to create or a reference to existing secret.
+      value: ""
+
+  # -- token: Bearer token used to authenticate against the Armada API (tables/maintenance token).
+  token:
+    # -- secretKind:
+    #   May be one of:
+    #   - sealedSecret: Use if you have SealedSecrets support on your cluster. (https://sealed-secrets.netlify.app/)
+    #   - plaintext: Use to create Opaque Secret from the plaintext.
+    #   - ref: Use to reference token from existing secret, `value` is the secret name, the key is `token`.
+    #   - none: No token is used.
+    #
+    #     Secret example:
+    #
+    #        apiVersion: v1
+    #        kind: Secret
+    #        metadata:
+    #          name: armada-tables-token
+    #        data:
+    #          token: c2VjcmV0LXRva2Vu
+    #
+    secretKind: none
+    # -- value: Based on the secretKind it may be literal token, the SealedSecret to create or a reference to existing secret.
+    value: ""
+
+# Storage of the scraped metrics (TSDB, 1 day retention)
+persistence:
+  # -- enabled: Keep the metrics in a PersistentVolumeClaim, otherwise an emptyDir is used and metrics are lost on restart.
+  enabled: true
+  # -- storageClass: StorageClass of the volume, empty uses the cluster default.
+  storageClass: ""
+  # -- accessModes: Access modes of the volume
+  accessModes:
+  - ReadWriteOnce
+  # -- size: Size of the volume
+  size: 1Gi
+
+service:
+  # -- type: Service type
+  type: ClusterIP
+  # -- port: Service port
+  port: 8080
+  # -- annotations: Service annotations
+  annotations: {}
+
+# Ingress configuration. The console has no authentication of its own, protect it before exposing it.
+ingress:
+  # -- enabled: Create an Ingress
+  enabled: false
+  # -- className: ingressClassName
+  className: ""
+  # -- annotations: Ingress annotations
+  annotations: {}
+  # -- hosts: Ingress hosts
+  hosts: []
+  # - host: armada-console.example.com
+  #   paths:
+  #   - path: /
+  #     pathType: Prefix
+  # -- tls: Ingress TLS configuration
+  tls: []
+  # - secretName: armada-console-tls
+  #   hosts:
+  #   - armada-console.example.com
+
+# -- extraObjects: Additional objects to render, each item is a YAML object (templated with `tpl`).
+extraObjects: []
