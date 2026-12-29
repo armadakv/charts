@@ -33,8 +33,8 @@ Ingress before exposing it.
   With `ref` the `value` is an existing secret name (keys `token` and `ca.crt`). Changes to chart-managed secrets roll
   the pod; secrets referenced with `ref` are not watched.
 * The `armada-tables-token` secret exists when the `armada` chart has `tables.enabled=true`.
-* With the `armada` chart, the `<name>-api-cert` secret holds `ca.crt` only with `api.tls.mode=certificate` (when the
-  issuer provides it) or with `none` (you create the secret). With `auto` and `plaintext` it has no `ca.crt`.
+* With the `armada` chart, the `<name>-api-cert` secret holds `ca.crt` with `api.tls.mode=certificate` (when the
+  issuer provides it), `plaintext` (`api.tls.ca`) or `none` (you create the secret). With `auto` it has no `ca.crt`.
 * Other console settings can be passed through `extraEnv`.
 
 {{ template "chart.maintainersSection" . }}

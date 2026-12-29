@@ -30,8 +30,10 @@ See the [Armada documentation](https://armadakv.io/docs) for deploying leader an
 * `mode` is either `leader` or `follower`. A leader serves replication when `replication.server.enabled` is set, a
   follower replicates from `replication.leaderAddress`.
 * `api.tls.mode` and `replication.tls.mode` select how the server certificate is provided: `auto` (generated at install
-  time, not safe for production), `certificate` (cert-manager `Certificate` using `issuerRef`), `plaintext` (`cert` and
-  `key` in values) or `none` (secret provided separately).
+  time, not safe for production), `certificate` (cert-manager `Certificate` using `issuerRef`), `plaintext` (`cert`, `key`
+  and `ca` in values) or `none` (secret provided separately).
+* `api.tls.clientCertAuth` enables mTLS; client certificates are verified against `ca.crt` in the API certificate
+  secret.
 * The maintenance and tables APIs are disabled by default. Enabling them (`maintenance.enabled`, `tables.enabled`)
   creates the `<name>-maintenance-token` and `<name>-tables-token` secrets according to `token.secretKind`; replace the
   default `secret-token` value. `armada-backup` uses the maintenance token, `armada-console` the tables token.

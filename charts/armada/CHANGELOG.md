@@ -5,6 +5,9 @@
 ### Improvements
 * Fix the Helm repository URL in the README (`https://armadakv.github.io/charts`), refresh the install example and notes, and fix the chart icon URL. Add `sources`.
 
+### Bugfixes
+* `api.tls.clientCertAuth` had no CA to verify client certificates against: `api.tls.ca` was never written and `--api.ca-filename` was never set. With `mode: plaintext` the API certificate secret now holds `ca.crt` from `api.tls.ca`, and with `clientCertAuth` enabled the server reads `ca.crt` from that secret.
+
 ---
 ## v0.5.3
 
