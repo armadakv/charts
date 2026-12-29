@@ -1,6 +1,6 @@
 # armada-backup
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
 Purpose of armada-backup is as the name suggest backup Armada store into configurable sink at periodic interval.
 
@@ -56,8 +56,9 @@ Kubernetes: `>= 1.25.0`
 | priorityClassName | string | `""` | priorityClassName: Defines the priorityClassName of the Armada pods.   Leave empty string if you don't want to use this feature. # ref: https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/ |
 | schedule | string | `"0 */4 * * *"` | schedule: Cron expression defining how often the backup is executed |
 | securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false}` | securityContext: The full content of the container.securityContext |
+| serviceAccount.annotations | object | `{}` | annotations: ServiceAccount annotations, e.g. `eks.amazonaws.com/role-arn` for IRSA access to the S3 bucket. |
 | serviceAccount.create | bool | `true` | create: Create the ServiceAccount for armada |
-| serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada-backup.fullname"` |
+| serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada-backup.fullname"`. With `create: false` names an existing ServiceAccount. |
 | sink | object | `{"bucket":"s3-bucket-name","image":{"imagePullPolicy":"IfNotPresent","repository":"peakcom/s5cmd","tag":"v2.2.2"},"resources":{"limits":{"cpu":"1","memory":"256Mi"},"requests":{"cpu":"200m","memory":"128Mi"}}}` | sink: Sink container configuration |
 | sink.bucket | string | `"s3-bucket-name"` | bucket: Address of the s3 bucket where to upload backup |
 | sink.image | object | `{"imagePullPolicy":"IfNotPresent","repository":"peakcom/s5cmd","tag":"v2.2.2"}` | image: S3 backup tool image override. |

@@ -1,6 +1,6 @@
 # armada
 
-![Version: 0.5.2](https://img.shields.io/badge/Version-0.5.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.5.2](https://img.shields.io/badge/AppVersion-0.5.2-informational?style=flat-square)
+![Version: 0.5.3](https://img.shields.io/badge/Version-0.5.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.5.2](https://img.shields.io/badge/AppVersion-0.5.2-informational?style=flat-square)
 
 Armada is a distributed key-value store. Armada is designed as easy to deploy, kubernetes friendly with emphasis
 on high read throughput and low operational cost.
@@ -45,6 +45,8 @@ Kubernetes: `>= 1.25.0-0`
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | additionalPodLabels | object | `{}` | additionalPodLabels: Optional map of additional pod labels |
+| api.externalLoadBalancer.enabled | bool | `false` | enabled: Add `externalDomain` to the DNS names of the API certificate (`api.tls.mode: certificate`). |
+| api.externalLoadBalancer.externalDomain | string | `""` | externalDomain: External domain of the API, e.g. when the API service is exposed through a load balancer. |
 | api.maxConnections | int | `0` | maxConnections: maximum number of simultaneous connections. 0 means unlimited. |
 | api.maxStreams | int | `0` | maxStreams: maximum number of simultaneous streams opened. 0 means unlimited. |
 | api.port | int | `8443` | port: gRPC API port |
@@ -121,7 +123,7 @@ Kubernetes: `>= 1.25.0-0`
 | securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false}` | securityContext: The full content of the container.securityContext |
 | serviceAccount.annotations | object | `{}` | annotations: ServiceAccount annotations, e.g. `eks.amazonaws.com/role-arn` for IRSA access to an S3 shared store. |
 | serviceAccount.create | bool | `true` | create: Create the ServiceAccount for armada |
-| serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada.fullname"` |
+| serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada.fullname"`. With `create: false` names an existing ServiceAccount. |
 | serviceMonitorEnabled | bool | `false` | serviceMonitorEnabled: ServiceMonitor object is created if set to true |
 | sharedStore | object | `{"azure":{"account":"","container":"","key":""},"backend":"none","filesystem":{"directory":"/data/shared"},"gcInterval":"1h","gcs":{"bucket":""},"retention":"48h","s3":{"bucket":""}}` | sharedStore: Shared storage for snapshots configuration |
 | sharedStore.azure.account | string | `""` | account: Account name to use for the Azure shared-store backend. |

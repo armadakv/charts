@@ -44,8 +44,10 @@ podAnnotations: {}
 serviceAccount:
   # -- create: Create the ServiceAccount for armada
   create: true
-  # -- name: ServiceAccount name override, default: `"armada-backup.fullname"`
+  # -- name: ServiceAccount name override, default: `"armada-backup.fullname"`. With `create: false` names an existing ServiceAccount.
   name: ""
+  # -- annotations: ServiceAccount annotations, e.g. `eks.amazonaws.com/role-arn` for IRSA access to the S3 bucket.
+  annotations: {}
 
 # Pod security context configuration
 # -- podSecurityContext: The full content of the spec.securityContext

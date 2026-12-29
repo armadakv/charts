@@ -1,5 +1,14 @@
 # Changelog
 ---
+## v0.1.2
+
+### Bugfixes
+* With `serviceAccount.create: false` the CronJob now uses the ServiceAccount named by `serviceAccount.name` instead of ignoring it.
+
+### Improvements
+* Add `serviceAccount.annotations`, e.g. for IRSA access to the S3 bucket.
+
+---
 ## v0.5.0
 
 ### Improvements
