@@ -3,6 +3,28 @@ entries:
   armada:
   - apiVersion: v2
     appVersion: 0.5.2
+    created: "2026-12-29T10:03:50.220602748Z"
+    description: 'Armada is a distributed key-value store. Armada is designed as easy
+      to deploy, kubernetes friendly with emphasis on high read throughput and low
+      operational cost. '
+    digest: dc9225f4e6704b48f0ff7d297d9e350d6d618c17d309523efc52c4dae2e18e8d
+    home: https://armadakv.io
+    icon: https://github.com/armadakv/armada/blob/master/docs/static/armada.png
+    keywords:
+    - Armada
+    - database
+    - key-value
+    kubeVersion: '>= 1.25.0-0'
+    maintainers:
+    - name: coufalja
+    - name: jsfpdn
+    name: armada
+    type: application
+    urls:
+    - https://github.com/armadakv/charts/releases/download/armada-0.5.3/armada-0.5.3.tgz
+    version: 0.5.3
+  - apiVersion: v2
+    appVersion: 0.5.2
     created: "2026-12-08T13:50:37.04199527Z"
     description: 'Armada is a distributed key-value store. Armada is designed as easy
       to deploy, kubernetes friendly with emphasis on high read throughput and low
@@ -227,6 +249,29 @@ entries:
     version: 0.5.0
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-29T10:03:50.340909527Z"
+    description: 'Purpose of armada-backup is as the name suggest backup Armada store
+      into configurable sink at periodic interval. '
+    digest: 90c6b04d347e5a25b0688655358b53420f014bd51cc7965c22841308b526452a
+    home: https://armadakv.io
+    icon: https://github.com/armadakv/armada/blob/master/docs/static/armada.png
+    keywords:
+    - Armada
+    - database
+    - key-value
+    - backup
+    - S3
+    kubeVersion: '>= 1.25.0'
+    maintainers:
+    - name: coufalja
+    - name: jsfpdn
+    name: armada-backup
+    type: application
+    urls:
+    - https://github.com/armadakv/charts/releases/download/armada-backup-0.1.2/armada-backup-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-08-29T06:40:33.903373918Z"
     description: 'Purpose of armada-backup is as the name suggest backup Armada store
       into configurable sink at periodic interval. '
@@ -248,4 +293,30 @@ entries:
     urls:
     - https://github.com/armadakv/armada-helm/releases/download/armada-backup-0.1.1/armada-backup-0.1.1.tgz
     version: 0.1.1
-generated: "2026-12-08T13:50:37.042015038Z"
+  armada-console:
+  - apiVersion: v2
+    appVersion: 0.1.0-rc.3
+    created: "2026-12-29T10:03:50.501327004Z"
+    description: 'Armada Console is a web UI for browsing data and monitoring an Armada
+      cluster: tables, key-value pairs, cluster members and performance metrics. '
+    digest: c6b99d9d651cf9c52a72fb354adea48463ab7cb55871b89f66989876ee9a485d
+    home: https://armadakv.io
+    icon: https://github.com/armadakv/armada/blob/master/docs/static/armada.png
+    keywords:
+    - Armada
+    - database
+    - key-value
+    - console
+    - UI
+    kubeVersion: '>= 1.25.0-0'
+    maintainers:
+    - name: coufalja
+    - name: jsfpdn
+    name: armada-console
+    sources:
+    - https://github.com/armadakv/console
+    type: application
+    urls:
+    - https://github.com/armadakv/charts/releases/download/armada-console-0.1.0/armada-console-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-29T10:03:50.501369808Z"
