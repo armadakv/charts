@@ -1,8 +1,11 @@
 apiVersion: v2
 name: armada-backup
 description: |
-  Purpose of armada-backup is as the name suggest backup Armada store into configurable sink at periodic interval.
+  Backs up an Armada cluster to an S3 bucket on a schedule.
 home: https://armadakv.io
+sources:
+- https://github.com/armadakv/armada
+- https://github.com/armadakv/charts
 keywords:
 - Armada
 - database
@@ -12,8 +15,8 @@ keywords:
 maintainers:
 - name: "coufalja"
 - name: "jsfpdn"
-icon: "https://github.com/armadakv/armada/blob/master/docs/static/armada.png"
+icon: "https://armadakv.io/logos/svg/mark-light.svg"
 kubeVersion: ">= 1.25.0"
 type: application
-version: 0.1.2
+version: 0.1.3
 appVersion: "0.1.0"

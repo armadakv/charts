@@ -10,7 +10,8 @@
 ## Install
 
 ```bash
-helm repo add armada https://armadakv.github.io/armada-helm
+helm repo add armada https://armadakv.github.io/charts
+helm repo update
 helm install armada-console armada/armada-console \
   --set armada.url=https://armada-api:8443 \
   --set armada.token.secretKind=ref \
@@ -29,8 +30,11 @@ Ingress before exposing it.
 * Runs as a single-replica StatefulSet. Scraped metrics are kept in a TSDB (1 day retention) on a PVC; set
   `persistence.enabled=false` to use an `emptyDir` instead.
 * `armada.token` and `armada.tls.ca` follow the `secretKind` convention (`plaintext`, `sealedSecret`, `ref`, `none`).
-  With `ref` the `value` is an existing secret name (keys `token` and `ca.crt`).
-* The Armada chart with `api.tls.mode=certificate` or `none` keeps the CA in the `<name>-api-cert` secret under `ca.crt`.
+  With `ref` the `value` is an existing secret name (keys `token` and `ca.crt`). Changes to chart-managed secrets roll
+  the pod; secrets referenced with `ref` are not watched.
+* The `armada-tables-token` secret exists when the `armada` chart has `tables.enabled=true`.
+* With the `armada` chart, the `<name>-api-cert` secret holds `ca.crt` with `api.tls.mode=certificate` (when the
+  issuer provides it), `plaintext` (`api.tls.ca`) or `none` (you create the secret). With `auto` it has no `ca.crt`.
 * Other console settings can be passed through `extraEnv`.
 
 {{ template "chart.maintainersSection" . }}

@@ -1,31 +1,37 @@
 # armada-backup
 
-![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
-Purpose of armada-backup is as the name suggest backup Armada store into configurable sink at periodic interval.
+Backs up an Armada cluster to an S3 bucket on a schedule.
 
 **Homepage:** <https://armadakv.io>
 
 ## Install
 
 ```bash
-helm repo add armada https://armadakv.github.io/armada-helm
+helm repo add armada https://armadakv.github.io/charts
+helm repo update
 helm install armada-backup armada/armada-backup \
   --set source.address=armada-api:8443 \
   --set source.token.secretKind=ref \
   --set source.token.value=armada-maintenance-token \
   --set source.ca.secretKind=ref \
   --set source.ca.value=armada-api-cert \
-  --set sink.bucket=s3://my-bucket/armada
+  --set sink.bucket=s3://my-bucket/armada \
+  --set 'serviceAccount.annotations.eks\.amazonaws\.com/role-arn=arn:aws:iam::123456789012:role/armada-backup'
 ```
 
 ## Notes
 
-* Runs as a CronJob (`schedule`). Each run takes a backup through the Armada maintenance API, so the Armada chart must
-  have `maintenance.enabled=true`, and `source.token` must hold its maintenance token.
-* The backup is uploaded with s5cmd to `<sink.bucket>/<yy-mm-dd-HH-MM>/`. The pod needs S3 credentials.
+* Runs as a CronJob (`schedule`). Each run takes a backup through the Armada maintenance API, so the `armada` chart
+  must have `maintenance.enabled=true`, and `source.token` must hold its maintenance token.
+* The backup is uploaded with s5cmd to `<sink.bucket>/<yy-mm-dd-HH-MM>/`. The pod needs S3 credentials, e.g. through
+  `serviceAccount.annotations` (IRSA) or an existing ServiceAccount (`serviceAccount.create=false`,
+  `serviceAccount.name`).
 * `source.token` and `source.ca` follow the `secretKind` convention (`plaintext`, `sealedSecret`, `ref`, `none`). With
   `ref` the `value` is an existing secret name (keys `token` and `ca.crt`).
+* With the `armada` chart, the `<name>-api-cert` secret holds `ca.crt` with `api.tls.mode=certificate` (when the
+  issuer provides it), `plaintext` (`api.tls.ca`) or `none` (you create the secret). With `auto` it has no `ca.crt`.
 * `workdir` replaces the default `emptyDir` scratch volume, e.g. with an ephemeral volume for larger stores.
 
 ## Maintainers
@@ -34,6 +40,11 @@ helm install armada-backup armada/armada-backup \
 | ---- | ------ | --- |
 | coufalja |  |  |
 | jsfpdn |  |  |
+
+## Source Code
+
+* <https://github.com/armadakv/armada>
+* <https://github.com/armadakv/charts>
 
 ## Requirements
 

@@ -69,6 +69,9 @@ spec:
         - "--api.allowed-cn={{ .Values.api.tls.allowedCN }}"
         - "--api.allowed-hostname={{ .Values.api.tls.allowedHostname }}"
         - "--api.client-cert-auth={{ .Values.api.tls.clientCertAuth }}"
+        {{- if .Values.api.tls.clientCertAuth }}
+        - "--api.ca-filename=/api-cert/ca.crt"
+        {{- end }}
         - "--api.max-concurrent-connections={{ .Values.api.maxConnections }}"
         - "--api.max-concurrent-streams={{ .Values.api.maxStreams }}"
         - "--api.stream-workers={{ .Values.api.workers }}"

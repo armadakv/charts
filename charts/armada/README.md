@@ -1,33 +1,45 @@
 # armada
 
-![Version: 0.5.3](https://img.shields.io/badge/Version-0.5.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.5.2](https://img.shields.io/badge/AppVersion-0.5.2-informational?style=flat-square)
+![Version: 0.5.4](https://img.shields.io/badge/Version-0.5.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.5.2](https://img.shields.io/badge/AppVersion-0.5.2-informational?style=flat-square)
 
-Armada is a distributed key-value store. Armada is designed as easy to deploy, kubernetes friendly with emphasis
-on high read throughput and low operational cost.
+Armada is a distributed key-value store designed to be easy to deploy and Kubernetes friendly, with emphasis
+on high read throughput and low operational cost. Deploys an Armada leader or follower cluster.
 
 **Homepage:** <https://armadakv.io>
 
 ## Install
 
 ```bash
-helm repo add armada https://armadakv.github.io/armada-helm
+helm repo add armada https://armadakv.github.io/charts
+helm repo update
 helm install armada armada/armada \
   --set replicas=3 \
   --set podAntiAffinity.enabled=true \
-  --set podDisruptionBudget.enabled=true
+  --set podDisruptionBudget.enabled=true \
+  --set api.tls.mode=certificate \
+  --set api.tls.issuerRef.kind=ClusterIssuer \
+  --set api.tls.issuerRef.name=my-issuer
 ```
+
+See the [Armada documentation](https://armadakv.io/docs) for deploying leader and follower clusters.
 
 ## Notes
 
-* `replicas` must match the number of Raft initial members, which the chart derives from it.
+* `replicas` sets the Raft initial members. Armada supports only static cluster members, so it cannot be changed
+  once the cluster is running.
 * `mode` is either `leader` or `follower`. A leader serves replication when `replication.server.enabled` is set, a
   follower replicates from `replication.leaderAddress`.
 * `api.tls.mode` and `replication.tls.mode` select how the server certificate is provided: `auto` (generated at install
-  time, not safe for production), `certificate` (cert-manager `Certificate` using `issuerRef`), `plaintext` (`cert`,
-  `key` and `ca` in values) or `none` (secret provided separately).
+  time, not safe for production), `certificate` (cert-manager `Certificate` using `issuerRef`), `plaintext` (`cert`, `key`
+  and `ca` in values) or `none` (secret provided separately).
+* `api.tls.clientCertAuth` enables mTLS; client certificates are verified against `ca.crt` in the API certificate
+  secret.
 * The maintenance and tables APIs are disabled by default. Enabling them (`maintenance.enabled`, `tables.enabled`)
   creates the `<name>-maintenance-token` and `<name>-tables-token` secrets according to `token.secretKind`; replace the
-  default `secret-token` value.
+  default `secret-token` value. `armada-backup` uses the maintenance token, `armada-console` the tables token.
+* `sharedStore` configures a blob store (filesystem, S3, GCS, Azure) for snapshots; `serviceAccount.annotations` can
+  grant access to it, e.g. through IRSA.
+* `serviceMonitorEnabled`, `prometheusRules` and `networkPolicy` add the respective objects.
 
 ## Maintainers
 
@@ -35,6 +47,11 @@ helm install armada armada/armada \
 | ---- | ------ | --- |
 | coufalja |  |  |
 | jsfpdn |  |  |
+
+## Source Code
+
+* <https://github.com/armadakv/armada>
+* <https://github.com/armadakv/charts>
 
 ## Requirements
 
@@ -58,10 +75,10 @@ Kubernetes: `>= 1.25.0-0`
 | api.tls.allowedHostname | string | `""` | allowedHostname: a Hostname which must be provided by a client in its presented certificate. |
 | api.tls.ca | string | `"plaintext server CA certificate\n"` | ca: TLS CA in plaintext, used to verify incoming client certs Note: applicable only if `mode: plaintext` |
 | api.tls.cert | string | `"plaintext server certificate\n"` | cert: TLS cert in plaintext Note: applicable only if `mode: plaintext` |
-| api.tls.clientCertAuth | bool | `false` | clientCertAuth: API server client certificate auth enabled (mTLS). If set to true the api.tls.ca should be provided as well. |
+| api.tls.clientCertAuth | bool | `false` | clientCertAuth: API server client certificate auth enabled (mTLS). Client certificates are verified against `ca.crt`   in the API certificate secret: `api.tls.ca` with `mode: plaintext`, the issuer CA with `mode: certificate`, or the   provided secret with `mode: none`. |
 | api.tls.issuerRef | object | `{}` | issuerRef: IssuerRef configuration that is passed to the Certificate object   Note: applicable only if `mode: certificate` |
 | api.tls.key | string | `"plaintext server certificate key\n"` | key: TLS key in plaintext Note: applicable only if `mode: plaintext` |
-| api.tls.mode | string | `"auto"` | mode:    May be one of:    - auto: the certificate is generated at the installation time, this is not safe    - certificate: the certificate is generated by `cert-manager.io/v1/Certificate` object    - plaintext: enter `cert` and `key` content directly into values    - none: no certificate nor secret is created, you need to provide a secret separately      Secret example:        apiVersion: v1       kind: Secret       metadata:         name: armada-api-cert       data:         tls.crt: Y2xpZW50LWNlcnQK         tls.key: Y2xpZW50LWtleQo= |
+| api.tls.mode | string | `"auto"` | mode:    May be one of:    - auto: the certificate is generated at the installation time, this is not safe    - certificate: the certificate is generated by `cert-manager.io/v1/Certificate` object    - plaintext: enter `cert`, `key` and `ca` content directly into values    - none: no certificate nor secret is created, you need to provide a secret separately      Secret example:        apiVersion: v1       kind: Secret       metadata:         name: armada-api-cert       data:         tls.crt: Y2xpZW50LWNlcnQK         tls.key: Y2xpZW50LWtleQo=         ca.crt: Y2xpZW50LWNhCg== |
 | api.workers | int | `0` | workers: number of workers to use to process incoming streams.    These workers are pre-started and should reduce an overhead of stack allocation as well as prevent potential overload of a storage layer.    Default of 0 means number of CPUs + 1, any negative number will result in unlimited workers. |
 | cluster.name | string | `"default"` | name: Cluster name and the label for memberlist. |
 | extraArgs | object | `{}` | extraArgs: additional CLI args for the armada server. Args needs to be provided in flag-name: value format. |
