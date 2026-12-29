@@ -116,4 +116,7 @@ spec:
               {{- else }}
               secretName: {{ template "armada-backup.name" . }}-api-cert
               {{- end }}
+              items:
+              - key: ca.crt
+                path: ca.crt
           {{- end }}
