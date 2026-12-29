@@ -1,5 +1,11 @@
 # Changelog
 ---
+## v0.5.4
+
+### Improvements
+* Fix the Helm repository URL in the README (`https://armadakv.github.io/charts`), refresh the install example and notes, and fix the chart icon URL. Add `sources`.
+
+---
 ## v0.5.3
 
 ### Bugfixes

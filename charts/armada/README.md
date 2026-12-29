@@ -1,33 +1,43 @@
 # armada
 
-![Version: 0.5.3](https://img.shields.io/badge/Version-0.5.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.5.2](https://img.shields.io/badge/AppVersion-0.5.2-informational?style=flat-square)
+![Version: 0.5.4](https://img.shields.io/badge/Version-0.5.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.5.2](https://img.shields.io/badge/AppVersion-0.5.2-informational?style=flat-square)
 
-Armada is a distributed key-value store. Armada is designed as easy to deploy, kubernetes friendly with emphasis
-on high read throughput and low operational cost.
+Armada is a distributed key-value store designed to be easy to deploy and Kubernetes friendly, with emphasis
+on high read throughput and low operational cost. Deploys an Armada leader or follower cluster.
 
 **Homepage:** <https://armadakv.io>
 
 ## Install
 
 ```bash
-helm repo add armada https://armadakv.github.io/armada-helm
+helm repo add armada https://armadakv.github.io/charts
+helm repo update
 helm install armada armada/armada \
   --set replicas=3 \
   --set podAntiAffinity.enabled=true \
-  --set podDisruptionBudget.enabled=true
+  --set podDisruptionBudget.enabled=true \
+  --set api.tls.mode=certificate \
+  --set api.tls.issuerRef.kind=ClusterIssuer \
+  --set api.tls.issuerRef.name=my-issuer
 ```
+
+See the [Armada documentation](https://armadakv.io/docs) for deploying leader and follower clusters.
 
 ## Notes
 
-* `replicas` must match the number of Raft initial members, which the chart derives from it.
+* `replicas` sets the Raft initial members. Armada supports only static cluster members, so it cannot be changed
+  once the cluster is running.
 * `mode` is either `leader` or `follower`. A leader serves replication when `replication.server.enabled` is set, a
   follower replicates from `replication.leaderAddress`.
 * `api.tls.mode` and `replication.tls.mode` select how the server certificate is provided: `auto` (generated at install
-  time, not safe for production), `certificate` (cert-manager `Certificate` using `issuerRef`), `plaintext` (`cert`,
-  `key` and `ca` in values) or `none` (secret provided separately).
+  time, not safe for production), `certificate` (cert-manager `Certificate` using `issuerRef`), `plaintext` (`cert` and
+  `key` in values) or `none` (secret provided separately).
 * The maintenance and tables APIs are disabled by default. Enabling them (`maintenance.enabled`, `tables.enabled`)
   creates the `<name>-maintenance-token` and `<name>-tables-token` secrets according to `token.secretKind`; replace the
-  default `secret-token` value.
+  default `secret-token` value. `armada-backup` uses the maintenance token, `armada-console` the tables token.
+* `sharedStore` configures a blob store (filesystem, S3, GCS, Azure) for snapshots; `serviceAccount.annotations` can
+  grant access to it, e.g. through IRSA.
+* `serviceMonitorEnabled`, `prometheusRules` and `networkPolicy` add the respective objects.
 
 ## Maintainers
 
@@ -35,6 +45,11 @@ helm install armada armada/armada \
 | ---- | ------ | --- |
 | coufalja |  |  |
 | jsfpdn |  |  |
+
+## Source Code
+
+* <https://github.com/armadakv/armada>
+* <https://github.com/armadakv/charts>
 
 ## Requirements
 

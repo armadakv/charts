@@ -1,9 +1,12 @@
 apiVersion: v2
 name: armada
 description: |
-  Armada is a distributed key-value store. Armada is designed as easy to deploy, kubernetes friendly with emphasis
-  on high read throughput and low operational cost.
+  Armada is a distributed key-value store designed to be easy to deploy and Kubernetes friendly, with emphasis
+  on high read throughput and low operational cost. Deploys an Armada leader or follower cluster.
 home: https://armadakv.io
+sources:
+- https://github.com/armadakv/armada
+- https://github.com/armadakv/charts
 keywords:
 - Armada
 - database
@@ -11,8 +14,8 @@ keywords:
 maintainers:
 - name: "coufalja"
 - name: "jsfpdn"
-icon: "https://github.com/armadakv/armada/blob/master/docs/static/armada.png"
+icon: "https://armadakv.io/logos/svg/mark-light.svg"
 kubeVersion: ">= 1.25.0-0"
 type: application
-version: 0.5.3
+version: 0.5.4
 appVersion: "0.5.2"
