@@ -6,6 +6,7 @@ description: |
 home: https://armadakv.io
 sources:
 - https://github.com/armadakv/console
+- https://github.com/armadakv/charts
 keywords:
 - Armada
 - database
@@ -15,8 +16,8 @@ keywords:
 maintainers:
 - name: "coufalja"
 - name: "jsfpdn"
-icon: "https://github.com/armadakv/armada/blob/master/docs/static/armada.png"
+icon: "https://armadakv.io/logos/svg/mark-light.svg"
 kubeVersion: ">= 1.25.0-0"
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "0.1.0-rc.3"
