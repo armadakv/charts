@@ -103,7 +103,7 @@ persistentVolumeClaim:
 serviceAccount:
   # -- create: Create the ServiceAccount for armada
   create: true
-  # -- name: ServiceAccount name override, default: `"armada.fullname"`
+  # -- name: ServiceAccount name override, default: `"armada.fullname"`. With `create: false` names an existing ServiceAccount.
   name: ""
   # -- annotations: ServiceAccount annotations, e.g. `eks.amazonaws.com/role-arn` for IRSA access to an S3 shared store.
   annotations: {}
@@ -143,6 +143,11 @@ api:
     clusterIP: None
     # -- externalTrafficPolicy: traffic policy if service type is LoadBalancer.
     externalTrafficPolicy: ""
+  externalLoadBalancer:
+    # -- enabled: Add `externalDomain` to the DNS names of the API certificate (`api.tls.mode: certificate`).
+    enabled: false
+    # -- externalDomain: External domain of the API, e.g. when the API service is exposed through a load balancer.
+    externalDomain: ""
   # -- maxConnections: maximum number of simultaneous connections. 0 means unlimited.
   maxConnections: 0
   # -- maxStreams: maximum number of simultaneous streams opened. 0 means unlimited.

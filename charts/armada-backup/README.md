@@ -1,11 +1,32 @@
 # armada-backup
 
-![Version: 0.5.0](https://img.shields.io/badge/Version-0.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
 
-Armada is a distributed key-value store. Armada is designed as easy to deploy, kubernetes friendly with emphasis
-on high read throughput and low operational cost. Purpose of armada-backup is as the name suggest backup Armada store into configurable sink at periodic interval.
+Purpose of armada-backup is as the name suggest backup Armada store into configurable sink at periodic interval.
 
 **Homepage:** <https://armadakv.io>
+
+## Install
+
+```bash
+helm repo add armada https://armadakv.github.io/armada-helm
+helm install armada-backup armada/armada-backup \
+  --set source.address=armada-api:8443 \
+  --set source.token.secretKind=ref \
+  --set source.token.value=armada-maintenance-token \
+  --set source.ca.secretKind=ref \
+  --set source.ca.value=armada-api-cert \
+  --set sink.bucket=s3://my-bucket/armada
+```
+
+## Notes
+
+* Runs as a CronJob (`schedule`). Each run takes a backup through the Armada maintenance API, so the Armada chart must
+  have `maintenance.enabled=true`, and `source.token` must hold its maintenance token.
+* The backup is uploaded with s5cmd to `<sink.bucket>/<yy-mm-dd-HH-MM>/`. The pod needs S3 credentials.
+* `source.token` and `source.ca` follow the `secretKind` convention (`plaintext`, `sealedSecret`, `ref`, `none`). With
+  `ref` the `value` is an existing secret name (keys `token` and `ca.crt`).
+* `workdir` replaces the default `emptyDir` scratch volume, e.g. with an ephemeral volume for larger stores.
 
 ## Maintainers
 
@@ -16,7 +37,7 @@ on high read throughput and low operational cost. Purpose of armada-backup is as
 
 ## Requirements
 
-Kubernetes: `>= 1.21.0`
+Kubernetes: `>= 1.25.0`
 
 ## Values
 
@@ -35,8 +56,9 @@ Kubernetes: `>= 1.21.0`
 | priorityClassName | string | `""` | priorityClassName: Defines the priorityClassName of the Armada pods.   Leave empty string if you don't want to use this feature. # ref: https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/ |
 | schedule | string | `"0 */4 * * *"` | schedule: Cron expression defining how often the backup is executed |
 | securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false}` | securityContext: The full content of the container.securityContext |
+| serviceAccount.annotations | object | `{}` | annotations: ServiceAccount annotations, e.g. `eks.amazonaws.com/role-arn` for IRSA access to the S3 bucket. |
 | serviceAccount.create | bool | `true` | create: Create the ServiceAccount for armada |
-| serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada-backup.fullname"` |
+| serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada-backup.fullname"`. With `create: false` names an existing ServiceAccount. |
 | sink | object | `{"bucket":"s3-bucket-name","image":{"imagePullPolicy":"IfNotPresent","repository":"peakcom/s5cmd","tag":"v2.2.2"},"resources":{"limits":{"cpu":"1","memory":"256Mi"},"requests":{"cpu":"200m","memory":"128Mi"}}}` | sink: Sink container configuration |
 | sink.bucket | string | `"s3-bucket-name"` | bucket: Address of the s3 bucket where to upload backup |
 | sink.image | object | `{"imagePullPolicy":"IfNotPresent","repository":"peakcom/s5cmd","tag":"v2.2.2"}` | image: S3 backup tool image override. |
@@ -57,4 +79,3 @@ Kubernetes: `>= 1.21.0`
 | successfulJobsHistoryLimit | int | `4` | successfulJobsHistoryLimit: CronJob config field |
 | tolerations | list | `[]` | tolerations: Defines tolerations for the Armada pods # ref: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/ |
 | workdir | object | `{}` | workdir: Could be used to set specifics about backup job workdir, by default emptyDir is used. For larger backups ephemeralVolume should be considered. |
-

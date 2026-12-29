@@ -1,0 +1,38 @@
+{{ template "chart.header" . }}
+{{ template "chart.deprecationWarning" . }}
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+## Install
+
+```bash
+helm repo add armada https://armadakv.github.io/armada-helm
+helm install armada-backup armada/armada-backup \
+  --set source.address=armada-api:8443 \
+  --set source.token.secretKind=ref \
+  --set source.token.value=armada-maintenance-token \
+  --set source.ca.secretKind=ref \
+  --set source.ca.value=armada-api-cert \
+  --set sink.bucket=s3://my-bucket/armada
+```
+
+## Notes
+
+* Runs as a CronJob (`schedule`). Each run takes a backup through the Armada maintenance API, so the Armada chart must
+  have `maintenance.enabled=true`, and `source.token` must hold its maintenance token.
+* The backup is uploaded with s5cmd to `<sink.bucket>/<yy-mm-dd-HH-MM>/`. The pod needs S3 credentials.
+* `source.token` and `source.ca` follow the `secretKind` convention (`plaintext`, `sealedSecret`, `ref`, `none`). With
+  `ref` the `value` is an existing secret name (keys `token` and `ca.crt`).
+* `workdir` replaces the default `emptyDir` scratch volume, e.g. with an ephemeral volume for larger stores.
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.sourcesSection" . }}
+
+{{ template "chart.requirementsSection" . }}
+
+{{ template "chart.valuesSection" . }}

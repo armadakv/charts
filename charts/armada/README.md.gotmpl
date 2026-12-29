@@ -1,0 +1,38 @@
+{{ template "chart.header" . }}
+{{ template "chart.deprecationWarning" . }}
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+## Install
+
+```bash
+helm repo add armada https://armadakv.github.io/armada-helm
+helm install armada armada/armada \
+  --set replicas=3 \
+  --set podAntiAffinity.enabled=true \
+  --set podDisruptionBudget.enabled=true
+```
+
+## Notes
+
+* `replicas` must match the number of Raft initial members, which the chart derives from it.
+* `mode` is either `leader` or `follower`. A leader serves replication when `replication.server.enabled` is set, a
+  follower replicates from `replication.leaderAddress`.
+* `api.tls.mode` and `replication.tls.mode` select how the server certificate is provided: `auto` (generated at install
+  time, not safe for production), `certificate` (cert-manager `Certificate` using `issuerRef`), `plaintext` (`cert`,
+  `key` and `ca` in values) or `none` (secret provided separately).
+* The maintenance and tables APIs are disabled by default. Enabling them (`maintenance.enabled`, `tables.enabled`)
+  creates the `<name>-maintenance-token` and `<name>-tables-token` secrets according to `token.secretKind`; replace the
+  default `secret-token` value.
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.sourcesSection" . }}
+
+{{ template "chart.requirementsSection" . }}
+
+{{ template "chart.valuesSection" . }}

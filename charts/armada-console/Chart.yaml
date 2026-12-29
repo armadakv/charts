@@ -1,0 +1,22 @@
+apiVersion: v2
+name: armada-console
+description: |
+  Armada Console is a web UI for browsing data and monitoring an Armada cluster: tables, key-value pairs,
+  cluster members and performance metrics.
+home: https://armadakv.io
+sources:
+- https://github.com/armadakv/console
+keywords:
+- Armada
+- database
+- key-value
+- console
+- UI
+maintainers:
+- name: "coufalja"
+- name: "jsfpdn"
+icon: "https://github.com/armadakv/armada/blob/master/docs/static/armada.png"
+kubeVersion: ">= 1.25.0-0"
+type: application
+version: 0.1.0
+appVersion: "0.1.0-rc.3"

@@ -1,5 +1,12 @@
 # Changelog
 ---
+## v0.5.3
+
+### Bugfixes
+* Fix rendering with `api.tls.mode: certificate`, which failed on the undefined `api.externalLoadBalancer` value. The value is now defined and documented.
+* With `serviceAccount.create: false` the StatefulSet now uses the ServiceAccount named by `serviceAccount.name` instead of ignoring it.
+
+---
 ## v0.5.2
 
 ### Improvements

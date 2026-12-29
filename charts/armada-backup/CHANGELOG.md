@@ -1,5 +1,16 @@
 # Changelog
 ---
+## v0.1.2
+
+### Bugfixes
+* With `serviceAccount.create: false` the CronJob now uses the ServiceAccount named by `serviceAccount.name` instead of ignoring it.
+* Mount only `ca.crt` from the CA secret; a referenced Armada API TLS secret also holds the server private key.
+* Fix `source.ca.secretKind: sealedSecret`: the sealed CA secret was created from `source.token` (whenever the token was sealed) instead of `source.ca`.
+
+### Improvements
+* Add `serviceAccount.annotations`, e.g. for IRSA access to the S3 bucket.
+
+---
 ## v0.5.0
 
 ### Improvements

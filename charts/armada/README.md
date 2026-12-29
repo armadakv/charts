@@ -1,11 +1,33 @@
 # armada
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.5.3](https://img.shields.io/badge/Version-0.5.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.5.2](https://img.shields.io/badge/AppVersion-0.5.2-informational?style=flat-square)
 
 Armada is a distributed key-value store. Armada is designed as easy to deploy, kubernetes friendly with emphasis
 on high read throughput and low operational cost.
 
 **Homepage:** <https://armadakv.io>
+
+## Install
+
+```bash
+helm repo add armada https://armadakv.github.io/armada-helm
+helm install armada armada/armada \
+  --set replicas=3 \
+  --set podAntiAffinity.enabled=true \
+  --set podDisruptionBudget.enabled=true
+```
+
+## Notes
+
+* `replicas` must match the number of Raft initial members, which the chart derives from it.
+* `mode` is either `leader` or `follower`. A leader serves replication when `replication.server.enabled` is set, a
+  follower replicates from `replication.leaderAddress`.
+* `api.tls.mode` and `replication.tls.mode` select how the server certificate is provided: `auto` (generated at install
+  time, not safe for production), `certificate` (cert-manager `Certificate` using `issuerRef`), `plaintext` (`cert`,
+  `key` and `ca` in values) or `none` (secret provided separately).
+* The maintenance and tables APIs are disabled by default. Enabling them (`maintenance.enabled`, `tables.enabled`)
+  creates the `<name>-maintenance-token` and `<name>-tables-token` secrets according to `token.secretKind`; replace the
+  default `secret-token` value.
 
 ## Maintainers
 
@@ -16,13 +38,15 @@ on high read throughput and low operational cost.
 
 ## Requirements
 
-Kubernetes: `>= 1.21.0`
+Kubernetes: `>= 1.25.0-0`
 
 ## Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | additionalPodLabels | object | `{}` | additionalPodLabels: Optional map of additional pod labels |
+| api.externalLoadBalancer.enabled | bool | `false` | enabled: Add `externalDomain` to the DNS names of the API certificate (`api.tls.mode: certificate`). |
+| api.externalLoadBalancer.externalDomain | string | `""` | externalDomain: External domain of the API, e.g. when the API service is exposed through a load balancer. |
 | api.maxConnections | int | `0` | maxConnections: maximum number of simultaneous connections. 0 means unlimited. |
 | api.maxStreams | int | `0` | maxStreams: maximum number of simultaneous streams opened. 0 means unlimited. |
 | api.port | int | `8443` | port: gRPC API port |
@@ -99,7 +123,7 @@ Kubernetes: `>= 1.21.0`
 | securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false}` | securityContext: The full content of the container.securityContext |
 | serviceAccount.annotations | object | `{}` | annotations: ServiceAccount annotations, e.g. `eks.amazonaws.com/role-arn` for IRSA access to an S3 shared store. |
 | serviceAccount.create | bool | `true` | create: Create the ServiceAccount for armada |
-| serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada.fullname"` |
+| serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada.fullname"`. With `create: false` names an existing ServiceAccount. |
 | serviceMonitorEnabled | bool | `false` | serviceMonitorEnabled: ServiceMonitor object is created if set to true |
 | sharedStore | object | `{"azure":{"account":"","container":"","key":""},"backend":"none","filesystem":{"directory":"/data/shared"},"gcInterval":"1h","gcs":{"bucket":""},"retention":"48h","s3":{"bucket":""}}` | sharedStore: Shared storage for snapshots configuration |
 | sharedStore.azure.account | string | `""` | account: Account name to use for the Azure shared-store backend. |
@@ -121,4 +145,3 @@ Kubernetes: `>= 1.21.0`
 | temp.medium | string | `nil` | medium: Set to `Memory` to place temp into tmpfs |
 | temp.sizeLimit | string | `nil` | sizeLimit: Size constraint for temp file system |
 | tolerations | list | `[]` | tolerations: Defines tolerations for the Armada pods # ref: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/ |
-
