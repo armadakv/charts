@@ -7,6 +7,32 @@ cluster members and performance metrics.
 
 **Homepage:** <https://armadakv.io>
 
+## Install
+
+```bash
+helm repo add armada https://armadakv.github.io/armada-helm
+helm install armada-console armada/armada-console \
+  --set armada.url=https://armada-api:8443 \
+  --set armada.token.secretKind=ref \
+  --set armada.token.value=armada-tables-token \
+  --set armada.tls.ca.secretKind=ref \
+  --set armada.tls.ca.value=armada-api-cert
+
+kubectl port-forward svc/armada-console 8080:8080
+```
+
+The console has no authentication of its own: keep the Service `ClusterIP` and use `port-forward`, or protect the
+Ingress before exposing it.
+
+## Notes
+
+* Runs as a single-replica StatefulSet. Scraped metrics are kept in a TSDB (1 day retention) on a PVC; set
+  `persistence.enabled=false` to use an `emptyDir` instead.
+* `armada.token` and `armada.tls.ca` follow the `secretKind` convention (`plaintext`, `sealedSecret`, `ref`, `none`).
+  With `ref` the `value` is an existing secret name (keys `token` and `ca.crt`).
+* The Armada chart with `api.tls.mode=certificate` or `none` keeps the CA in the `<name>-api-cert` secret under `ca.crt`.
+* Other console settings can be passed through `extraEnv`.
+
 ## Maintainers
 
 | Name | Email | Url |
@@ -68,4 +94,3 @@ Kubernetes: `>= 1.25.0-0`
 | serviceAccount.create | bool | `true` | create: Create the ServiceAccount for the console |
 | serviceAccount.name | string | `""` | name: ServiceAccount name override, default: `"armada-console.fullname"` |
 | tolerations | list | `[]` | tolerations: Defines tolerations for the console pod |
-
